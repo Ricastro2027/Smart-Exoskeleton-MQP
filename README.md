@@ -26,4 +26,4 @@ The PlatformIO folders are conventional: `src/` is the primary program, `include
 
 Record successful **and unsuccessful** tests. Each record should include date, equipment, procedure, measured data, observations, limitations, and next steps. Mark untested ideas as *proposed*, not *verified*. Use [the test-log template](04_Testing/TEST_LOG_TEMPLATE.md).
 
-Older design notes and project history are retained in [Software documentation](01_Software/Documentation/), rather than deleted. Some links inside those historical documents may still use their original paths.
+Older design notes and project history are retained in [Software documentation](01_Software/Documentation/), rather than deleted.

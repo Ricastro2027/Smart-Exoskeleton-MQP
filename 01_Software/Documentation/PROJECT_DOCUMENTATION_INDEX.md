@@ -1,6 +1,6 @@
 # MQP Engineering Documentation Index
 
-This repository is the working engineering record for the WPI lower-limb assistive exoskeleton MQP. The final academic report may later be drafted in Word from these records.
+This repository tracks software, sensors, electrical integration, and testing for the WPI lower-limb assistive exoskeleton MQP. General project documents and CAD remain in the team's shared Outlook folder.
 
 ## How to use these records
 - **Verified:** observed, measured, or supported by an identified artifact.
@@ -15,10 +15,10 @@ This repository is the working engineering record for the WPI lower-limb assisti
 ## Documentation map
 - [Project history](progress/PROJECT_HISTORY.md): reconstructed decisions and milestones.
 - [Design decision register](design-decisions/DECISION_REGISTER.md): current choices, candidates, and rationale.
-- [Research register](research/RESEARCH_REGISTER.md): literature and source tracking.
-- [Existing test record](tests/2026-10-28_potentiometer_resistance_test.md): four 10 kΩ potentiometers, basic resistance response.
-- [Existing test template](TEST_LOG_TEMPLATE.md): future test reports.
-- [Existing architecture](ARCHITECTURE.md), [integration plan](INTEGRATION_PLAN.md), [safety plan](SAFETY_PLAN.md), and [wiring diagram](WIRING_DIAGRAM.md).
+- [Research register](../../02_Sensors/Research_Register.md): literature and source tracking.
+- [Existing test record](../../04_Testing/Results/2026-10-28_potentiometer_resistance_test.md): four 10 kΩ potentiometers, basic resistance response.
+- [Existing test template](../../04_Testing/TEST_LOG_TEMPLATE.md): future test reports.
+- [Existing architecture](ARCHITECTURE.md), [integration plan](INTEGRATION_PLAN.md), [safety plan](../../03_Electrical/SAFETY_PLAN.md), and [wiring diagram](../../03_Electrical/WIRING_DIAGRAM.md).
 
 ## Suggested reporting cadence
 At each meaningful change, record: date, activity, evidence, decision, unresolved questions, and next action. Use GitHub commit history for traceability, not as a substitute for engineering test records.

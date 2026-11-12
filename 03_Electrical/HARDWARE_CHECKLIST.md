@@ -6,7 +6,7 @@ Do not test the wearable exoskeleton on a person until the mechanical, electrica
 - [ ] Confirm Teensy 4.1 pinout and 3.3 V input levels (not 5 V tolerant).
 - [ ] Verify all sensor supply voltages and grounds with a multimeter.
 - [ ] Verify potentiometer wipers cannot exceed 3.3 V.
-- [ ] Confirm wiring against `include/PinConfig.h`.
+- [ ] Confirm wiring against [PinConfig.h](../01_Software/Firmware/include/PinConfig.h).
 - [ ] Disconnect all motor power during sensor tests.
 
 ## Sensor validation

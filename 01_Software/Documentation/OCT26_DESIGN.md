@@ -1,6 +1,6 @@
 # October 26 design decisions and integration status
 
-Recovered source sketches are now under `examples/` as PlatformIO `.cpp` test environments:
+Recovered source sketches are now under `../Firmware/examples/` as PlatformIO `.cpp` test environments:
 - `sensor_testing`: full sensor-only preflight and monitoring prototype.
 - `full_exoskeleton_dry_run`: integration dry run, no motor actuation.
 - `motor_test_bench`: motor inventory and communications scaffold, no motor outputs.
@@ -23,6 +23,6 @@ BOOT -> WAIT_CALIBRATION -> CALIBRATING (3 seconds stationary thigh baseline) ->
 - Physical hardware tests and build success.
 
 ## Important
-`src/main.cpp` is a passive raw-input monitor. Select `sensor_testing` or `full_exoskeleton_dry_run` explicitly to run the recovered preflight. Old examples now use the shared pin mapping from the previous discussion; check wiring before flashing.
+`../Firmware/src/main.cpp` is a passive raw-input monitor. Select `sensor_testing` or `full_exoskeleton_dry_run` explicitly to run the recovered preflight. Old examples now use the shared pin mapping from the previous discussion; check wiring before flashing.
 
 No sketch is approved for human-worn testing.

@@ -20,4 +20,4 @@ check safety state -> compute limited assistance request -> motor driver.
 - Sensor disconnect, bus failure and watchdog response
 - Test fixtures and logs for each joint and full system
 
-`examples/system_skeleton.cpp` demonstrates API composition only. It intentionally cannot enable motor output. No gait algorithm or motor control law has been validated.
+[system_skeleton.cpp](../Firmware/examples/system_skeleton.cpp) demonstrates API composition only. It intentionally cannot enable motor output. No gait algorithm or motor control law has been validated.

@@ -1,13 +1,13 @@
 # Firmware architecture
 
 ## Current (implemented)
-- `include/PinConfig.h`: provisional Teensy pin assignments
-- `include/AnalogSensor.h`: reusable raw analog input helper
-- `include/JointCalibration.h`: linear raw-to-angle conversion helper
-- `include/SensorHealth.h`: preliminary bench-only plausibility and freshness helpers
-- `include/SampleTimer.h`: nonblocking periodic sampling
-- `examples/`: individually selectable firmware demonstrations
-- `src/main.cpp`: passive combined input monitor
+- `../Firmware/include/PinConfig.h`: provisional Teensy pin assignments
+- `../Firmware/include/AnalogSensor.h`: reusable raw analog input helper
+- `../Firmware/include/JointCalibration.h`: linear raw-to-angle conversion helper
+- `../Firmware/include/SensorHealth.h`: preliminary bench-only plausibility and freshness helpers
+- `../Firmware/include/SampleTimer.h`: nonblocking periodic sampling
+- `../Firmware/examples/`: individually selectable firmware demonstrations
+- `../Firmware/src/main.cpp`: passive combined input monitor
 
 ## Planned (not implemented)
 1. Sensor drivers for selected IMUs, FSRs and optional EMG.
