@@ -2,7 +2,8 @@
 #include "PinConfig.h"
 #include "SystemState.h"
 #include "SafetyManager.h"
-import csv
+
+#include csv
 
 // Sensor-only bench monitor. This firmware does NOT control motor drivers.
 // E-stop is not wired/configured yet; a separate hardware safety circuit is mandatory.
@@ -15,6 +16,7 @@ void setup() {
   analogReadResolution(12);
   safety.begin();
   state = ExoState::WAIT_FOR_START;
+
 }
 
 void loop() {
@@ -58,7 +60,7 @@ void Set_Phase(){
 
     } elseif(FSR1 > FSR_Threshold && FSR2 < FSR_Threshold) {
         state = ExoState::RIGHT; % Right FSR is pressed, set state to RIGHT
-        
+
     } else {
         state = ExoState::TRANSITION; % One FSR is pressed and the other is not, set state to TRANSITION
     }
@@ -74,7 +76,9 @@ void Motor_Effort_Adjust() {
 
     if (state == ExoState::STANCE){
         Motor_Effort = Motor_Effort + Adjustment; % Increase motor output
+        return Motor_Effort
     }
+    
 }
 void New_Archive(String filename, float catalog[], float range, float min, float max){
             row = pd.DataFrame([{
@@ -118,5 +122,51 @@ void Calculate_Leg_Range() { % Calibrate the FSR Readings
         range = (max - min); %calculate the range of analog readings
         New_Archive("Calibration_Leg.csv", catalog, range, min, max); %archive the calibration data
         return range;
+    }
+}
+void RainbowGenerator(clockwise, step){
+    if (clockwise){ // Clockwise
+        if (step = 1){ return [1,1,0,0]}
+        if (step = 2){ return [0,1,1,0]}
+        if (step = 3){ return [0,0,1,1]}
+        if (step = 4){ return [1,0,0,1]}
+    } 
+    if (!clockwise){ // Counter-Clockwise
+        if (step = 1){ return [1,0,0,1]}
+        if (step = 2){ return [1,1,0,0]}
+        if (step = 3){ return [0,1,1,0]}
+        if (step = 4){ return [0,0,1,1]}
+    }
+    
+}
+void MotorRotation(target){
+        APOS = A1 // A+
+        ANEG = A2 // A-
+        BPOS = A3 // B+
+        BNEG = A4 // B-
+
+    if Motor_Effort_Adjust < 0{ // If Clockwise
+        for (i = 1; i <=5; i++){
+            [A, B, C, D] = RainbowGenerator(True, i)
+            analogWrite(A1, (A*Motor_Effort_Adjust))
+            analogWrite(A2, (B*Motor_Effort_Adjust))
+            analogWrite(A3, (C*Motor_Effort_Adjust))
+            analogWrite(A4, (D*Motor_Effort_Adjust))
+            if (i = 4){i = 0}
+            if (Motor_Effort_Adjust <=0.03){ // Stop if under 3%
+                return}
+        }
+    }
+    if Motor_Effort_Adjust >= 0{ // If Counter-Clockwise
+        for (i = 1; i <=5; i++){
+            [A, B, C, D] = RainbowGenerator(False, i)
+            analogWrite(A1, (A*Motor_Effort_Adjust))
+            analogWrite(A2, (B*Motor_Effort_Adjust))
+            analogWrite(A3, (C*Motor_Effort_Adjust))
+            analogWrite(A4, (D*Motor_Effort_Adjust))
+            if (i = 4){i = 0}
+            if (Motor_Effort_Adjust <=0.03){ // Stop if under 3%
+                return}
+        }
     }
 }
