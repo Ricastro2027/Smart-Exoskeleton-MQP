@@ -189,14 +189,15 @@ const int FSR2_PIN = 1; // Right foot FSR
 //         }
 //     }
 // }
-int Pull_Archive_Data(std::string filename, std::filesystem::path folder) {
+void Pull_Archive_Data(std::string filename, std::filesystem::path folder) {
+
 
 // Multiple file lookup
     std::filesystem::path filePath = folder / filename;
     std::ifstream file(filePath);
     if (!file.is_open()) {
         std::cerr << "Error opening file in Pull_Archive_Data: " << filePath << std::endl;
-        return 0;
+        
     } 
 // Pull Data
     std::vector<float> catalog;
@@ -213,7 +214,7 @@ int Pull_Archive_Data(std::string filename, std::filesystem::path folder) {
 
     if (catalog.empty()) {
         std::cerr << "No valid data found in file: " << filePath << std::endl;
-        return 0;
+        
     }
 
     float min = *std::min_element(catalog.begin(), catalog.end());
@@ -222,7 +223,6 @@ int Pull_Archive_Data(std::string filename, std::filesystem::path folder) {
 
     std::cout << "Calibration Data for " << filename << ": Min=" << min << ", Max=" << max << ", Range=" << range << std::endl;
 
-    return 1; // Return success
 }
 
 
@@ -230,16 +230,17 @@ int Chart_Lookup(std::string patient_name){
     
     namespace fs = std::filesystem;
     fs::path folder = fs::path(".") / "Calibration_Data";
+    int count = 0;
     for (const auto& entry : fs::directory_iterator(folder)) {
         if (entry.is_regular_file() && entry.path().filename().string().find(patient_name) != std::string::npos) {
             std::cout << "Found calibration file for patient: " << entry.path().filename() << std::endl;
-            return Pull_Archive_Data(entry.path().filename().string(), folder); // Call Pull_Archive_Data with the full path of the file
+            Pull_Archive_Data(entry.path().filename().string(), folder); // Call Pull_Archive_Data with the full path of the file
+            
+            count += 1;
         }
-        else {
-            std::cout << "No calibration file found for patient: " << patient_name << std::endl;
-        return 0;
-        }
+        
     }
+    return count;
 }
 
 // void main() {
