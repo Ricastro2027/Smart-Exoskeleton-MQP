@@ -3,13 +3,40 @@
 #include "SystemState.h"
 #include "SafetyManager.h"
 
-#include csv
+#include <potentiometer_data.cpp>
+
+#include <iostream>
+
+#ifdef ARDUINO
+#include <Arduino.h>
+#else
+extern int analogRead(int pin){
+  return rand() % 1024; // Simulate analogRead for non-Arduino environments
+} // Declare analogRead for non-Arduino environments
+#include <chrono>
+#include <thread>
+#endif
+
+using namespace std;
+#include <fstream>
+#include <sstream>
+#include <string>
+#include <vector>
 
 // Sensor-only bench monitor. This firmware does NOT control motor drivers.
 // E-stop is not wired/configured yet; a separate hardware safety circuit is mandatory.
 SafetyManager safety;
 ExoState state = ExoState::BOOT;
+Potentiometer pot;
 
+### Pin Assignments ###########################
+
+const int FSR1_PIN = 0; // Left foot FSR
+const int FSR2_PIN = 1; // Right foot FSR
+
+###############################################
+
+### Setup / Loop ##########################################
 void setup() {
   Serial.begin(115200);
   pinMode(Pins::ENABLE_BUTTON, INPUT_PULLUP);
@@ -39,10 +66,19 @@ void loop() {
     Serial.print(analogRead(Pins::POT_KNEE_RIGHT));
     Serial.print(", start_pressed=");
     Serial.println(digitalRead(Pins::ENABLE_BUTTON) == LOW ? 1 : 0);
+    Serial.print(", pot_raw=");
+    Serial.print(pot.rawValue);
+    Serial.print(", pot_voltage=");
+    Serial.print(pot.voltage, 3);
+    Serial.print("V pot_angle=");
+    Serial.print(pot.angle, 1);
+    Serial.println(" deg");
   }
-
-
 }
+#######################################################
+
+
+
 
 void Set_Phase(){
     FSR1 = analogRead(FSR1_PIN); %read the FSR sensor value
@@ -80,35 +116,7 @@ void Motor_Effort_Adjust() {
     }
     
 }
-void New_Archive(String filename, float catalog[], float range, float min, float max){
-            row = pd.DataFrame([{
-                "Catalog": catalog,
-                "range": range,
-                "max": max,
-                "min": min
-            }])
 
-            file_exists = os.path.exists(filename)
-
-            row.to_csv(
-                filename,
-                mode="a",
-                header=not file_exists,
-                index=False
-            )
-}
-
-void Calibration_Record(pin) { % Calibrate the FSR Readings 
-    %% LEG_PIN = A0; %define the FSR pin
-
-    catalog = [];
-    if len(catalog) >= 100 {
-        return catalog; %return the catalog if it has 100 readings
-    } else{
-      Reading = analogRead(pin); %read the FSR sensor value
-      catalog.append(Reading); % Add reading to the catalog
-    }
-  }
 
 void Calculate_Leg_Range() { % Calibrate the FSR Readings 
     catalog = Calibration_Record(LEG_PIN); %call the Calibration_Record function to get the readings
