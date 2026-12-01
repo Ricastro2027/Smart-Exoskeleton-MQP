@@ -1,5 +1,5 @@
 #include <iostream>
-
+#include <filesystem>
 #ifdef ARDUINO
 #include <Arduino.h>
 #else
@@ -64,12 +64,12 @@ std::vector<float> Calibration_Record(int pin) { // Calibrate the FSR Readings
 
 void New_Archive(std::string filename, std::vector<float> catalog){
             
-            std::string folder = "C:\\Users\\andre\\Downloads\\MQP Project\\Smart-Exoskeleton-MQP\\src\\Calibration_Data"; // Specify the folder path
+            std::filesystem::path folder = std::filesystem::path(".") / "Calibration_Data";
+            std::filesystem::create_directories(folder);
+            std::filesystem::path filePath = folder / filename;
+          
+            std::ofstream file(filePath, std::ios::app); // Open the file in append mode
 
-            
-            filename = folder + "\\" + filename; // Combine folder path and filename
-            // Pulling data from selected pin
-            std::ofstream file(filename, std::ios::app); // Open the file in append mode
             if (!file) {
                 std::cerr << "Error opening file: " << filename << std::endl;
 

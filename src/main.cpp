@@ -102,7 +102,18 @@ void Set_Phase(){
 }
 
 
-void Motor_Effort_Adjust() {
+void Motor_Effort_Adjust(std::string filename) {
+
+    std::ifstream file(filename);
+    if (!file.is_open()) {
+        std::cerr << "Error opening file: " << filename << std::endl;
+        return;
+    }
+    std::string line;
+    for (int i = file.size(); i > 0; --i) {
+        std::getline(file, line); // Read the last line of the file
+    }
+    std::getline(file, line); // Read the first line (header)
 
     archive = csv.read("Calibration_Data\\Calibration_Leg.csv"); //read the calibration data from the CSV file
     new_reading = analogRead(LEG_PIN); //read the FSR sensor value
@@ -175,5 +186,22 @@ void MotorRotation(target){
             if (Motor_Effort_Adjust <=0.03){ // Stop if under 3%
                 return}
         }
+    }
+}
+void Chart_Lookup(std::string patient_name){
+    
+}
+
+void main() {
+    setup();
+    std::cout << "Enter the name of patient/user" << std::endl;
+    std::string patient_name;
+    std::getline(std::cin, patient_name); // Wait for user to press ENTER
+    std::cout << "Setting up " << patient_name << "'s exoskeleton..." << std::endl;
+    patient_name.erase(std::remove(patient_name.begin(), patient_name.end(), ' '), patient_name.end()); // Remove spaces from the filename
+    patient_name[0] = toupper(patient_name[0]); // Capitalize the first letter of the filename
+
+    while (true) {
+        loop();
     }
 }
