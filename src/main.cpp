@@ -226,41 +226,41 @@ void Pull_Archive_Data(std::string filename, std::filesystem::path folder) {
 }
 
 
-int Chart_Lookup(std::string patient_name){
+void Chart_Lookup(std::string patient_name){
     
     namespace fs = std::filesystem;
     fs::path folder = fs::path(".") / "Calibration_Data";
-    int count = 0;
     for (const auto& entry : fs::directory_iterator(folder)) {
         if (entry.is_regular_file() && entry.path().filename().string().find(patient_name) != std::string::npos) {
             std::cout << "Found calibration file for patient: " << entry.path().filename() << std::endl;
             Pull_Archive_Data(entry.path().filename().string(), folder); // Call Pull_Archive_Data with the full path of the file
             
-            count += 1;
         }
         
     }
-    return count;
 }
-
-// void main() {
-//     setup();
-//     std::cout << "Enter the name of patient/user" << std::endl;
-//     std::string patient_name;
-//     std::getline(std::cin, patient_name); // Wait for user to press ENTER
-//     std::cout << "Setting up " << patient_name << "'s exoskeleton..." << std::endl;
-//     patient_name.erase(std::remove(patient_name.begin(), patient_name.end(), ' '), patient_name.end()); // Remove spaces from the filename
-//     patient_name[0] = toupper(patient_name[0]); // Capitalize the first letter of the filename
-
-//     while (true) {
-//         loop();
-//     }
-// }
 void loop(){
     Chart_Lookup("Test"); // Replace "Patient_Name" with the actual patient name
     
 }
-int main(){
-    loop();
-    return 0;
+int main() {
+    std::string eBreak;
+    // setup();
+    std::cout << "Enter the name of patient/user" << std::endl;
+    std::string patient_name;
+    std::getline(std::cin, patient_name); // Wait for user to press ENTER
+    std::cout << "Setting up " << patient_name << "'s exoskeleton..." << std::endl;
+    patient_name.erase(std::remove(patient_name.begin(), patient_name.end(), ' '), patient_name.end()); // Remove spaces from the filename
+    patient_name[0] = toupper(patient_name[0]); // Capitalize the first letter of the filename
+    
+    while (true) {
+        loop();
+        std::cout << "Assisting patient's mobility... Press ENTER to exit." << std::endl;
+        std::getline(std::cin, eBreak); // Wait for user to press ENTER
+        if (eBreak.empty()) {
+            std::cout << "Exiting..." << std::endl;
+            return 0; // Exit the loop if user presses ENTER
+        }
+    }
 }
+
