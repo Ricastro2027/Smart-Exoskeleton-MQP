@@ -21,8 +21,8 @@ const int Foot = 1; // Foot pin
 const int Torso = 2; // Torso pin
 
 // !! Some lines need to be changed, some contain data intended for testing purposes !!
-
-// Calibration #############################
+//TODO: Implement Position logic? (STANCE, LEFT, RIGHT, TRANSITION) 
+//      Implement Left/Right Calibration?
 
 int Pin_Assignment(std::string filename) {
   int pin;
@@ -36,7 +36,7 @@ int Pin_Assignment(std::string filename) {
       pin = Legs;
   } else if (filename == "Foot.csv") {
       pin = Foot;
-  } else if (filename == "Torso.csv") {
+  } else if (filename == "Hips.csv") {
       pin = Torso;
   } else {
       std::cerr << "Invalid filename: " << filename << std::endl;
@@ -88,10 +88,10 @@ void loop(){
     std::string text;
     std::string text2;
 
-    std::cout << "Indicate which sensor is being calibrated and press ENTER to start... ( Legs, Foot, Torso )";
+    std::cout << "Indicate which sensor is being calibrated and press ENTER to continue... ( Legs, Foot, Hips )" << std::endl;
     std::getline(std::cin, text); // Wait for user to press ENTER
     std::cout << "Enter name of patient and press ENTER, this will begin calibration." << std::endl;
-    std::getline(std::cin, text2); // Wait for user to press ENTER
+    std::getline(std::cin, text2); 
     std::cout << "Beginning Calibration..." << std::endl;
 
     int pin = Pin_Assignment(text); // Assign pin based on user input

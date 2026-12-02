@@ -2,19 +2,23 @@
 // #include "SystemState.h"
 // #include "SafetyManager.h"
 
-// #include <potentiometer_data.cpp>
 
 #include <iostream>
 #include <filesystem>
 
 #ifdef ARDUINO // If using an Arduino, <Arduino.h> is included to provide access to Arduino functions and constants.
 #include <Arduino.h>
+#include <potentiometer_data.cpp>
+Potentiometer pot; // Create an instance of the Potentiometer class
+
 #else
 extern int analogRead(int pin){
   return rand() % 1024; // Simulate analogRead for non-Arduino environments
 } 
+//extern Potentiometer pot;
 #include <chrono>
 #include <thread>
+
 #endif
 
 using namespace std;
@@ -29,13 +33,50 @@ using namespace std;
 // ExoState state = ExoState::BOOT;
 // Potentiometer pot;
 
+
 //### Pin Assignments ###########################
 
 const int FSR1_PIN = 0; // Left foot FSR
 const int FSR2_PIN = 1; // Right foot FSR
+const int LEG_PINR = 2; // Leg FSR
+const int LEG_PINL = 3; // Leg FSR
+const int HIP_PINR = 4; // Hip FSR
+const int HIP_PINL = 5; // Hip FSR
 
 //###############################################
+//### ExoStates ######################################
+struct ExoState {
+    enum State {
+        WAIT_FOR_START,
+        STANCE,
+        LEFT,
+        RIGHT,
+        TRANSITION,
+        BREAK
+    };
+};
+//############################################
+//### Structs ######################################
+struct CalibrationData {
+    std::string name;
+    float min;
+    float max;
+    float range;
+};
 
+struct PatientCalibration {
+    std::string patientName;
+    CalibrationData footData;
+    CalibrationData legData;
+    CalibrationData hipData;
+};
+struct MotorAdjustment {
+    float legAdjustmentL;
+    float legAdjustmentR;
+    float hipAdjustmentL;
+    float hipAdjustmentR;
+};
+//##########################################################
 //### Setup / Loop ##########################################
 // void setup() {
 //   Serial.begin(115200);
@@ -80,7 +121,7 @@ const int FSR2_PIN = 1; // Right foot FSR
 
 
 
-// void Set_Phase(){
+ExoState::State Set_Phase(){
 //     FSR1 = analogRead(FSR1_PIN); //read the FSR sensor value
 //     FSR2 = analogRead(FSR2_PIN); //read the FSR sensor value
 //     FSR_Threshold = 100; //set the threshold for FSR readings
@@ -100,72 +141,72 @@ const int FSR2_PIN = 1; // Right foot FSR
 //     } else {
 //         state = ExoState::TRANSITION; // One FSR is pressed and the other is not, set state to TRANSITION
 //     }
-// }
+    return ExoState::STANCE; // Placeholder return value, replace with actual logic
+}
 
 
-// void Motor_Effort_Adjust(std::string filename) {
+MotorAdjustment Motor_Effort_Adjust(PatientCalibration patient) { // Try creating all adjustments
 
-//     std::ifstream file(filename);
-//     if (!file.is_open()) {
-//         std::cerr << "Error opening file: " << filename << std::endl;
-//         return;
-//     }
-//     std::string line;
-//     for (int i = file.size(); i > 0; --i) {
-//         std::getline(file, line); // Read the last line of the file
-//     }
-//     std::getline(file, line); // Read the first line (header)
+    std::string LegFile = "Calibration_Data\\" + patient.patientName + "_Legs.csv";
+    std::string HipFile = "Calibration_Data\\" + patient.patientName + "_Hips.csv";
 
-//     archive = csv.read("Calibration_Data\\Calibration_Leg.csv"); //read the calibration data from the CSV file
-//     new_reading = analogRead(LEG_PIN); //read the FSR sensor value
+    std::ifstream file(LegFile);
+    if (!file.is_open()) {
+        std::cerr << "Error opening file: " << LegFile << std::endl;
+        return MotorAdjustment{0.0f, 0.0f, 0.0f, 0.0f};
+    }
+    // std::string line;
+    // for (int i = file.size(); i > 0; --i) {
+    //     std::getline(file, line); // Read the last line of the file
+    // }
+    // std::getline(file, line); // Read the first line (header)
+
+    float leg_readingL = analogRead(LEG_PINL); //read the FSR sensor value
+    float leg_readingR = analogRead(LEG_PINR); //read the FSR sensor value
+    float hip_readingL = analogRead(HIP_PINL); //read the FSR sensor value
+    float hip_readingR = analogRead(HIP_PINR); //read the FSR sensor value
+
+    // Update with Left/Right data from calibration 
+    float AdjustmentLegL = ((leg_readingL - patient.legData.range) / patient.legData.range); // calculate the adjustment factor based on the new reading and the calibration data
+    float AdjustmentLegR = ((leg_readingR - patient.legData.range) / patient.legData.range); // calculate the adjustment factor based on the new reading and the calibration data
+    float AdjustmentHipL = ((hip_readingL - patient.hipData.range) / patient.hipData.range); // calculate the adjustment factor based on the new reading and the calibration data
+    float AdjustmentHipR = ((hip_readingR - patient.hipData.range) / patient.hipData.range); // calculate the adjustment factor based on the new reading and the calibration data
     
-//     Adjustment = (new_reading - archive.min) / archive.range; // calculate the adjustment factor based on the new reading and the calibration data
-
-//     if (state == ExoState::STANCE){
-//         Motor_Effort = Motor_Effort + Adjustment; // Increase motor output
-//         return Motor_Effort;
-//     }
+    ExoState::State Exostate = Set_Phase(); 
     
-// }
-// /
-
-// void Calculate_Leg_Range() { % Calibrate the FSR Readings 
-//     catalog = Calibration_Record(LEG_PIN); %call the Calibration_Record function to get the readings
-
-//     if len(catalog) <= 99 {
-//         println("Calibration failed/incomplete.");
-//         return 0; % return 0 if there are no readings
-//     } else {
-//         min = min(catalog); %find the minimum reading
-//         max = max(catalog); %find the maximum reading
-//         range = (max - min); %calculate the range of analog readings
-//         New_Archive("Calibration_Leg.csv", catalog, range, min, max); %archive the calibration data
-//         return range;
-//     }
-// }
-// void RainbowGenerator(bool clockwise, int step){
-//     if (clockwise){ // Clockwise
-//         if (step = 1){ return [1,1,0,0]}
-//         if (step = 2){ return [0,1,1,0]}
-//         if (step = 3){ return [0,0,1,1]}
-//         if (step = 4){ return [1,0,0,1]}
-//     } 
-//     if (!clockwise){ // Counter-Clockwise
-//         if (step = 1){ return [1,0,0,1]}
-//         if (step = 2){ return [1,1,0,0]}
-//         if (step = 3){ return [0,1,1,0]}
-//         if (step = 4){ return [0,0,1,1]}
-//     }
+    if (Exostate == ExoState::STANCE) {
+        float Left = 0 - ((AdjustmentLegL + AdjustmentHipL) / 2.0); // Return to "Home" / Stance position
+        float Right = 0 - ((AdjustmentLegR + AdjustmentHipR) / 2.0); // Return to "Home" / Stance position
+        return MotorAdjustment{Left, Right, Left, Right}; // May change depending on direction !!!
+    }
     
-// }
+}
+
+
+
+std::vector<int> RainbowGenerator(bool clockwise, int step){
+    if (clockwise){ // Clockwise
+        if (step = 1){ return {1,1,0,0};}
+        if (step = 2){ return {0,1,1,0};}
+        if (step = 3){ return {0,0,1,1};}
+        if (step = 4){ return {1,0,0,1};}
+    } 
+    if (!clockwise){ // Counter-Clockwise
+        if (step = 1){ return {1,0,0,1};}
+        if (step = 2){ return {1,1,0,0};}
+        if (step = 3){ return {0,1,1,0};}
+        if (step = 4){ return {0,0,1,1};}
+    }
+    
+}
 // void MotorRotation(target){
-//         APOS = A1 // A+
-//         ANEG = A2 // A-
-//         BPOS = A3 // B+
-//         BNEG = A4 // B-
+//       const int  APOS = A1; // A+
+//       const int  ANEG = A2; // A-
+//       const int  BPOS = A3; // B+
+//       const int  BNEG = A4; // B-
 
 //     if Motor_Effort_Adjust < 0{ // If Clockwise
-//         for (i = 1; i <=5; i++){
+//         for (int i = 1; i <= 5; ++i){
 //             [A, B, C, D] = RainbowGenerator(True, i)
 //             analogWrite(A1, (A*Motor_Effort_Adjust))
 //             analogWrite(A2, (B*Motor_Effort_Adjust))
@@ -173,11 +214,11 @@ const int FSR2_PIN = 1; // Right foot FSR
 //             analogWrite(A4, (D*Motor_Effort_Adjust))
 //             if (i = 4){i = 0}
 //             if (Motor_Effort_Adjust <=0.03){ // Stop if under 3%
-//                 return}
+//                 break;}
 //         }
 //     }
 //     if Motor_Effort_Adjust >= 0{ // If Counter-Clockwise
-//         for (i = 1; i <=5; i++){
+//         for (int i = 1; i <= 5; ++i){
 //             [A, B, C, D] = RainbowGenerator(False, i)
 //             analogWrite(A1, (A*Motor_Effort_Adjust))
 //             analogWrite(A2, (B*Motor_Effort_Adjust))
@@ -185,19 +226,22 @@ const int FSR2_PIN = 1; // Right foot FSR
 //             analogWrite(A4, (D*Motor_Effort_Adjust))
 //             if (i = 4){i = 0}
 //             if (Motor_Effort_Adjust <=0.03){ // Stop if under 3%
-//                 return}
+//                 break;}
 //         }
 //     }
 // }
-void Pull_Archive_Data(std::string filename, std::filesystem::path folder) {
 
 
-// Multiple file lookup
+CalibrationData Pull_Archive_Data(std::string filename, std::filesystem::path folder) {
+
+    CalibrationData data;
+    data.name = filename.substr(0, filename.length() - 4); // Remove the .csv extension from the filename
+
     std::filesystem::path filePath = folder / filename;
     std::ifstream file(filePath);
     if (!file.is_open()) {
         std::cerr << "Error opening file in Pull_Archive_Data: " << filePath << std::endl;
-        
+        return CalibrationData{"Error: Failed to open file", 0.0f, 0.0f, 0.0f};
     } 
 // Pull Data
     std::vector<float> catalog;
@@ -214,33 +258,63 @@ void Pull_Archive_Data(std::string filename, std::filesystem::path folder) {
 
     if (catalog.empty()) {
         std::cerr << "No valid data found in file: " << filePath << std::endl;
-        
+        return CalibrationData{"Error: No valid data", 0.0f, 0.0f, 0.0f};
     }
 
-    float min = *std::min_element(catalog.begin(), catalog.end());
-    float max = *std::max_element(catalog.begin(), catalog.end());
-    float range = max - min;
+    data.min = *std::min_element(catalog.begin(), catalog.end());
+    data.max = *std::max_element(catalog.begin(), catalog.end());
+    data.range = data.max - data.min;
 
-    std::cout << "Calibration Data for " << filename << ": Min=" << min << ", Max=" << max << ", Range=" << range << std::endl;
-
+    std::cout << "Calibration Data for " << data.name << ": Min=" << data.min << ", Max=" << data.max << ", Range=" << data.range << std::endl;
+    return data;
+}
+CalibrationData CalibratedFootSensor(std::string filename, std::filesystem::path folder) {
+    
+    CalibrationData footData; 
+    
+    std::cout << "Compiling Foot Data..." << std::endl;
+    
+    footData = Pull_Archive_Data(filename, folder);
+    
+    return footData;
+}
+CalibrationData CalibratedLegSensor(std::string filename, std::filesystem::path folder) {
+    CalibrationData legData;
+    std::cout << "Compiling Leg Data..." << std::endl;
+    legData = Pull_Archive_Data(filename, folder);
+    return legData;
+}
+CalibrationData CalibratedHipSensor(std::string filename, std::filesystem::path folder) {
+    CalibrationData hipData;
+    std::cout << "Compiling Hip Data..." << std::endl;
+    hipData = Pull_Archive_Data(filename, folder);
+    return hipData;
 }
 
+PatientCalibration Chart_Lookup(std::string patient_name){
+    PatientCalibration patient;
+    patient.patientName = patient_name;
 
-void Chart_Lookup(std::string patient_name){
-    
     namespace fs = std::filesystem;
     fs::path folder = fs::path(".") / "Calibration_Data";
     for (const auto& entry : fs::directory_iterator(folder)) {
         if (entry.is_regular_file() && entry.path().filename().string().find(patient_name) != std::string::npos) {
             std::cout << "Found calibration file for patient: " << entry.path().filename() << std::endl;
-            Pull_Archive_Data(entry.path().filename().string(), folder); // Call Pull_Archive_Data with the full path of the file
-            
+            if (entry.path().filename().string().find("Foot") != std::string::npos) {
+                patient.footData = CalibratedFootSensor(entry.path().filename().string(), folder);
+            } else if (entry.path().filename().string().find("Leg") != std::string::npos) {
+                patient.legData = CalibratedLegSensor(entry.path().filename().string(), folder);
+            } else if (entry.path().filename().string().find("Hips") != std::string::npos) {
+                patient.hipData = CalibratedHipSensor(entry.path().filename().string(), folder);
+            }
         }
         
     }
+    return patient;
 }
+
+
 void loop(){
-    Chart_Lookup("Test"); // Replace "Patient_Name" with the actual patient name
     
 }
 int main() {
@@ -253,8 +327,11 @@ int main() {
     patient_name.erase(std::remove(patient_name.begin(), patient_name.end(), ' '), patient_name.end()); // Remove spaces from the filename
     patient_name[0] = toupper(patient_name[0]); // Capitalize the first letter of the filename
     
+    PatientCalibration patient = Chart_Lookup(patient_name);; // Received patient name, now check for calibration data
+
     while (true) {
         loop();
+        // std::cout << "Patient: " << patient.patientName << " Legs: " << patient.legData.max << std::endl;
         std::cout << "Assisting patient's mobility... Press ENTER to exit." << std::endl;
         std::getline(std::cin, eBreak); // Wait for user to press ENTER
         if (eBreak.empty()) {

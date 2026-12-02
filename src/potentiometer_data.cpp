@@ -10,7 +10,6 @@ const float MAX_ANGLE = 270.0; // Total electrical travel of your pot (often 270
 
 class Potentiometer {
     public:
-        int rawValue;
         float voltage;
         float angle;
         
@@ -21,18 +20,18 @@ void setup() {
 }
 
 void loop() {
-  int rawValue = analogRead(potPin);
-  float voltage = rawValue * (3.3 / 4095.0);
+  rawValue = analogRead(potPin);
+  Potentiometer.voltage = rawValue * (3.3 / 4095.0);
 
   // Linearly map raw ADC reading to joint angle (using float math for precision)
-  float angle = MIN_ANGLE + ((float)(rawValue - RAW_MIN) / (RAW_MAX - RAW_MIN)) * (MAX_ANGLE - MIN_ANGLE);
+  Potentiometer.angle = MIN_ANGLE + ((float)(rawValue - RAW_MIN) / (RAW_MAX - RAW_MIN)) * (MAX_ANGLE - MIN_ANGLE);
 
   Serial.print("pot_raw=");
   Serial.print(rawValue);
   Serial.print("\tvoltage=");
-  Serial.print(voltage, 3);
+  Serial.print(Potentiometer.voltage, 3);
   Serial.print("V\tangle=");
-  Serial.print(angle, 1);
+  Serial.print(Potentiometer.angle, 1);
   Serial.println(" deg");
 
   delay(100);
