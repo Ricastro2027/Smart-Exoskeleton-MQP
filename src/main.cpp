@@ -147,8 +147,8 @@ ExoState::State Set_Phase(){
 
 MotorAdjustment Motor_Effort_Adjust(PatientCalibration patient) { // Try creating all adjustments
 
-    std::string LegFile = "Calibration_Data\\" + patient.patientName + "_Legs.csv";
-    std::string HipFile = "Calibration_Data\\" + patient.patientName + "_Hips.csv";
+    std::string LegFile = "Calibration_Data\\Legs_" + patient.patientName + ".csv";
+    std::string HipFile = "Calibration_Data\\Hips_" + patient.patientName + ".csv";
 
     std::ifstream file(LegFile);
     if (!file.is_open()) {
@@ -334,6 +334,9 @@ int main() {
         // std::cout << "Patient: " << patient.patientName << " Legs: " << patient.legData.max << std::endl;
         std::cout << "Assisting patient's mobility... Press ENTER to exit." << std::endl;
         std::getline(std::cin, eBreak); // Wait for user to press ENTER
+        MotorAdjustment adjustments = Motor_Effort_Adjust(patient);
+        std::cout << "Motor Adjustments: LegL=" << adjustments.legAdjustmentL << ", LegR=" << adjustments.legAdjustmentR
+                  << ", HipL=" << adjustments.hipAdjustmentL << ", HipR=" << adjustments.hipAdjustmentR << std::endl;
         if (eBreak.empty()) {
             std::cout << "Exiting..." << std::endl;
             return 0; // Exit the loop if user presses ENTER
