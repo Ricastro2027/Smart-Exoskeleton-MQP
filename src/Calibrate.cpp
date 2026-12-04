@@ -61,7 +61,7 @@ std::vector<float> Calibration_Record(int pin) { // Calibrate the FSR Readings
     catalog = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 40}; // Initialize catalog with zeros
     return catalog;
   }
-
+ 
 void New_Archive(std::string filename, std::vector<float> catalog){
             
             std::filesystem::path folder = std::filesystem::path(".") / "Calibration_Data";
@@ -85,32 +85,52 @@ void New_Archive(std::string filename, std::vector<float> catalog){
 // ########################################################################
 void loop(){
     std::cout << "Calibration in progress..." << std::endl;
-    std::string text;
     std::string text2;
 
-    std::cout << "Indicate which sensor is being calibrated and press ENTER to continue... ( Legs, Foot, Hips )" << std::endl;
-    std::getline(std::cin, text); // Wait for user to press ENTER
+    // std::cout << "Indicate which sensor is being calibrated and press ENTER to continue... ( Legs, Foot, Hips )" << std::endl;
+    // std::getline(std::cin, text); // Wait for user to press ENTER
     std::cout << "Enter name of patient and press ENTER, this will begin calibration." << std::endl;
     std::getline(std::cin, text2); 
     std::cout << "Beginning Calibration..." << std::endl;
 
-    int pin = Pin_Assignment(text); // Assign pin based on user input
-    std::vector<float> catalog = Calibration_Record(pin); // Calibrate the FSR Readings
+    
 
-    text.erase(std::remove(text.begin(), text.end(), ' '), text.end()); // Remove spaces from the filename
-    text[0] = toupper(text[0]); // Capitalize the first letter of the filename
+    
     
     text2.erase(std::remove(text2.begin(), text2.end(), ' '), text2.end()); 
     text2[0] = toupper(text2[0]); 
 
-    if (text.find(".csv") == std::string::npos) {
+    std::string text;
+
+    for (int i = 0; i <=2; i++) {
+        if (i == 0){
+           text = "Legs";
+        }
+        else if (i == 1){
+          text = "Foot";
+        }
+        else if (i == 2){
+          text = "Hips";
+        }
+        else {
+          std::cout << "Calibration complete." << std::endl;
+          break;
+        }
+
+        int pin = Pin_Assignment(text); // Assign pin based on user input
+        std::vector<float> catalog = Calibration_Record(pin); // Calibrate the FSR Readings
+
+        text.erase(std::remove(text.begin(), text.end(), ' '), text.end()); // Remove spaces from the filename
+        text[0] = toupper(text[0]); // Capitalize the first letter of the filename
+        if (text.find(".csv") == std::string::npos) {
                   text += "_" + text2 + ".csv"; // Append patient name and .csv if not present
               }
-
-
-    New_Archive(text, catalog);
-    std::cout << "Calibration complete. Data saved to: " << text << std::endl;
-
+        
+        New_Archive(text, catalog);
+        std::cout << "Calibration complete. Data saved to: " << text << std::endl;
+        std::this_thread::sleep_for(std::chrono::milliseconds(50)); // Wait for 50 milliseconds
+    }
+    
 }
 int main()
 {
