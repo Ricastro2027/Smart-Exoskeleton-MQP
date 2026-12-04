@@ -16,9 +16,12 @@ using namespace std;
 #include <string>
 #include <vector>
 
-const int Legs = 0; // Leg pin
-const int Foot = 1; // Foot pin
-const int Torso = 2; // Torso pin
+const int LegLs = 0; // Leg pin
+const int FootL = 1; // Foot pin
+const int TorsoL = 2; // Torso pin
+const int LegRs = 3; // Leg pin
+const int FootR = 4; // Foot pin
+const int TorsoR = 5; // Torso pin
 
 // !! Some lines need to be changed, some contain data intended for testing purposes !!
 //TODO: Implement Position logic? (STANCE, LEFT, RIGHT, TRANSITION) 
@@ -32,12 +35,18 @@ int Pin_Assignment(std::string filename) {
   filename.erase(std::remove(filename.begin(), filename.end(), ' '), filename.end()); // Remove spaces from the filename
   filename[0] = toupper(filename[0]); // Capitalize the first letter of the filename
 
-  if (filename == "Legs.csv") {
-      pin = Legs;
-  } else if (filename == "Foot.csv") {
-      pin = Foot;
-  } else if (filename == "Hips.csv") {
-      pin = Torso;
+  if (filename == "LegsL.csv") {
+      pin = LegLs;
+  } else if (filename == "LegsR.csv") {
+      pin = LegRs;
+  } else if (filename == "FootL.csv") {
+      pin = FootL;
+  } else if (filename == "FootR.csv") {
+      pin = FootR;
+  } else if (filename == "HipsL.csv") {
+      pin = TorsoL;
+  } else if (filename == "HipsR.csv") {
+      pin = TorsoR;
   } else {
       std::cerr << "Invalid filename: " << filename << std::endl;
       return -1; // Return an error code
@@ -58,7 +67,7 @@ std::vector<float> Calibration_Record(int pin) { // Calibrate the FSR Readings
     }
     
     // Testing catalog
-    catalog = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 40}; // Initialize catalog with zeros
+    // catalog = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 40}; // Initialize catalog with zeros
     return catalog;
   }
  
@@ -102,15 +111,24 @@ void loop(){
 
     std::string text;
 
-    for (int i = 0; i <=2; i++) {
+    for (int i = 0; i <= 5; i++) {
         if (i == 0){
-           text = "Legs";
+           text = "LegsL";
         }
         else if (i == 1){
-          text = "Foot";
+          text = "FootL";
         }
         else if (i == 2){
-          text = "Hips";
+          text = "HipsL";
+        }
+        else if (i == 3){
+          text = "LegsR";
+        }
+        else if (i == 4){
+          text = "FootR";
+        }
+        else if (i == 5){
+          text = "HipsR";
         }
         else {
           std::cout << "Calibration complete." << std::endl;
